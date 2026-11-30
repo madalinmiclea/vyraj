@@ -66,6 +66,20 @@ export function removeFromPlan(sde: Sde, plan: PlanEntry[], character: Character
   return validEntries(sde, plan.filter((e, i) => i !== index && !(e.skillId === target.skillId && e.level > target.level)), character);
 }
 
+export function setPlanLevel(sde: Sde, plan: PlanEntry[], character: Character, index: number, level: number): PlanEntry[] {
+  const e = plan[index];
+  if (!e) return plan;
+  const top = planned(plan, character, e.skillId);
+  if (level < top) {
+    const cut = plan.findIndex((x) => x.skillId === e.skillId && x.level === level + 1);
+    return cut < 0 ? plan : removeFromPlan(sde, plan, character, cut);
+  }
+  const last = plan.reduce((a, x, i) => (x.skillId === e.skillId ? i : a), -1);
+  const extra: PlanEntry[] = [];
+  for (let l = top + 1; l <= level; l++) extra.push({ skillId: e.skillId, level: l });
+  return [...plan.slice(0, last + 1), ...extra, ...plan.slice(last + 1)];
+}
+
 export function movePlan(sde: Sde, plan: PlanEntry[], character: Character, index: number, delta: number): PlanEntry[] {
   const to = index + delta;
   if (to < 0 || to >= plan.length) return plan;

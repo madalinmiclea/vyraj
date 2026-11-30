@@ -14,7 +14,7 @@ import { optimalRemap, ATTRIBUTE_KEYS } from '../character/remap';
 import type { Attributes } from '../character/training';
 import { renderImplantPlanner } from './implantPlanner';
 import { exportMultibuy } from '../io/eft';
-import { addItemToPlan, addToPlan, loadPlan, movePlan, planRows, planText, removeFromPlan, savePlan, type PlanEntry } from '../character/skillPlan';
+import { addItemToPlan, addToPlan, loadPlan, movePlan, planRows, planText, removeFromPlan, savePlan, setPlanLevel, type PlanEntry } from '../character/skillPlan';
 
 const SKILL_GROUP_RO: Record<string, string> = {
   'Armor': 'Armură', 'Corporation Management': 'Management corporație', 'Drones': 'Drone', 'Electronic Systems': 'Sisteme electronice', 'Engineering': 'Inginerie',
@@ -60,6 +60,11 @@ export function createSkillsView(el: HTMLElement, ctx: AppContext, side: HTMLEle
 
   const missingBooks = (rows: { skillId: number }[]) => (ctx.character.kind === 'esi' ? [...new Set(rows.map((r) => r.skillId))].filter((id) => !ctx.character.skills.has(id)) : []);
 
+  function levelSelect(r: PlanEntry, i: number) {
+    const from = (ctx.character.skills.get(r.skillId) ?? 0) + 1;
+    return `<select class="input plain sm" data-plan-level="${i}">${[1, 2, 3, 4, 5].filter((l) => l >= from).map((l) => `<option value="${l}" ${l === r.level ? 'selected' : ''}>${roman(l)}</option>`).join('')}</select>`;
+  }
+
   function renderPlan() {
     const rows = planRows(sde, currentPlan(), ctx.character);
     const books = missingBooks(rows);
@@ -71,7 +76,7 @@ export function createSkillsView(el: HTMLElement, ctx: AppContext, side: HTMLEle
       count: rows.length ? `${tx('{n} niveluri', { n: rows.length })} · ${formatDuration(total)} · ${formatInt(sp)} SP` : '',
       body: rows.length
         ? `<table class="table compact plan-table"><thead><tr><th>Skill</th><th class="r">${tx('Timp')}</th><th class="r">${tx('Gata pe')}</th><th></th></tr></thead><tbody>
-            ${rows.map((r, i) => `<tr><td><button class="link" data-info="${r.skillId}">${esc(r.name)}</button> <b>${roman(r.level)}</b></td>
+            ${rows.map((r, i) => `<tr><td><button class="link" data-info="${r.skillId}">${esc(r.name)}</button> ${rows.some((x, j) => j > i && x.skillId === r.skillId) ? `<b>${roman(r.level)}</b>` : levelSelect(r, i)}</td>
               <td class="r num">${formatDuration(r.seconds)}</td><td class="r num dim">${when(r.finishes)}</td>
               <td class="r plan-actions"><button class="icon-btn" data-plan-move="${i}:-1" title="${tx('Sus')}">↑</button><button class="icon-btn" data-plan-move="${i}:1" title="${tx('Jos')}">↓</button><button class="icon-btn" data-plan-remove="${i}" title="${tx('Scoate')}">${icon('close')}</button></td></tr>`).join('')}
           </tbody></table>
@@ -271,6 +276,15 @@ export function createSkillsView(el: HTMLElement, ctx: AppContext, side: HTMLEle
 
   const onLevel = (e: Event) => {
     const target = e.target as HTMLSelectElement;
+    if (target.dataset.planLevel) {
+      const before = currentPlan();
+      const i = Number(target.dataset.planLevel);
+      const next = setPlanLevel(sde, before, ctx.character, i, Number(target.value));
+      const dropped = before.filter((x) => x.skillId !== before[i].skillId).length - next.filter((x) => x.skillId !== before[i].skillId).length;
+      setPlan(next);
+      if (dropped > 0) toast(tx('Am scos și {n} skill-uri care depindeau de el', { n: dropped }));
+      return;
+    }
     if (!target.dataset.level) return;
     const stored = loadStoredCharacters().find((c) => c.id === ctx.character.id);
     if (!stored) return;
