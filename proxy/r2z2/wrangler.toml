@@ -1,6 +1,6 @@
 name = "vyraj-r2z2"
 main = "worker.js"
-compatibility_date = "2026-10-01"
+compatibility_date = "2026-12-13"
 
 [[durable_objects.bindings]]
 name = "FEED"
