@@ -4,6 +4,20 @@ export interface Release { date: string; title: string; lead: string; items: str
 
 export const CHANGELOG: Release[] = [
   {
+    date: '2026-12-13',
+    title: tx('Casă nouă și dosarul pilotului'),
+    lead: tx('Vyraj s-a mutat pe vyraj.pages.dev și ia cu el tot ce aveai, fără niciun click.'),
+    items: [
+      tx('Adresă nouă: vyraj.pages.dev. Fiturile, doctrinele, setările și caracterele logate vin cu tine automat la prima deschidere, iar linkurile vechi te aduc direct aici.'),
+      tx('Profilul caracterului e acum un dosar de prezentare: corporații, ce poate zbura, activitate PvE, PvP, implanturi și nave, trimis cu un link scurt, iar tu alegi ce rămâne privat.'),
+      tx('Campaniile militare din Fractured Skies: cursa dintre imperii, cât câștigi în ISK și LP din fiecare obiectiv, harta suveranității colorată pe campanii și notificări când se schimbă liderul.'),
+      tx('Asistent de drum în Navigație: rute cu mai multe opriri, cea mai sigură variantă în limita ocolului ales, poziția ta pe hartă și kill-urile live de pe traseu, cu avertizare pentru următoarele 5 salturi.'),
+      tx('Detalii kill pe harta live: un click pe orice kill arată atacatorii, navele, damage-ul, valoarea și fitul victimei, distrus sau scăpat.'),
+      tx('Skill plan cu nivel I–V ales direct pe fiecare skill, coada fără skill-urile terminate și un istoric local al skill-urilor antrenate.'),
+      tx('Orice panou se strânge și rămâne strâns, iar în fitting muți modulele între sloturi prin drag and drop.'),
+    ],
+  },
+  {
     date: '2026-11-10',
     title: tx('Arcuri epice și Fractured Skies'),
     lead: tx('Toate arcurile epice într-un singur loc, Fractured Skies din prima zi și fituri care se schimbă dintr-un click.'),
