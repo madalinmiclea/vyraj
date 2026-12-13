@@ -3,6 +3,7 @@ import type { CharacterSkills } from '../engine/fit';
 import { loadJson, saveJson } from '../storage';
 import { tx } from '../i18n';
 import { DEFAULT_ATTRIBUTES, type Attributes } from './training';
+import { recordSkillHistory } from './skillHistory';
 
 export interface SkillState {
   level: number;
@@ -89,6 +90,7 @@ export function saveStoredCharacters(list: StoredCharacter[]) {
 }
 
 export function upsertStoredCharacter(c: StoredCharacter) {
+  recordSkillHistory(loadStoredCharacters().find((x) => x.id === c.id), c);
   const list = loadStoredCharacters().filter((x) => x.id !== c.id);
   list.push(c);
   saveStoredCharacters(list);

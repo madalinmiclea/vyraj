@@ -56,7 +56,7 @@ const GROUPS: Group[] = [
     { name: 'Sora', ico: 'sora', url: 'https://fonts.google.com/specimen/Sora', host: 'SIL OFL 1.1', who: 'Jonathan Barnbrook, Julián Moncada', role: tx('Fontul titlurilor.') },
     { name: 'TypeScript', ico: 'typescript', url: 'https://www.typescriptlang.org/', host: 'typescriptlang.org', role: tx('Limbajul în care e scris Vyraj.') },
     { name: 'Vite', ico: 'vite', url: 'https://vite.dev/', host: 'vite.dev', role: tx('Build-ul și serverul de dezvoltare.') },
-    { name: 'GitHub Pages', ico: 'ghpages', url: 'https://pages.github.com/', host: 'pages.github.com', role: tx('Găzduirea gratuită a site-ului.') },
+    { name: 'Cloudflare Pages', ico: 'cfpages', url: 'https://pages.cloudflare.com/', host: 'pages.cloudflare.com', role: tx('Găzduirea gratuită a site-ului.') },
   ] },
 ];
 

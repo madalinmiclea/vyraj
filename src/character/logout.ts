@@ -14,6 +14,7 @@ import { forgetEscalations } from '../services/escalations';
 import { forgetMail } from '../services/mailCache';
 import { forgetCosmos } from '../services/cosmos';
 import { forgetEpicArcs } from '../services/epicArcs';
+import { forgetSkillHistory } from './skillHistory';
 
 const FLASH_KEY = 'vyraj:flash';
 
@@ -29,6 +30,7 @@ async function forgetCharacterData(c: StoredCharacter, lastOfId: boolean) {
   const id = c.characterId;
   forgetWallet(id);
   removeKey(`eve-fit:profile:${id}`);
+  forgetSkillHistory(id);
   removeKey(`eve-mail:cache:${id}`);
   await forgetMail(id);
   const colonies = loadColonies();

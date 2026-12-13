@@ -4,6 +4,7 @@ import { PERMISSIONS, hasPermission, scopeList } from '../character/permissions'
 import { openPermissionsModal } from '../character/loginModal';
 import { BASE_SCOPES, BUILT_IN_CLIENT_ID, callbackUrl, getSettings, hasTokens, saveSettings, SCOPES } from '../character/sso';
 import { loadStoredCharacters, upsertStoredCharacter, type StoredCharacter } from '../character/characters';
+import { loadSkillHistory } from '../character/skillHistory';
 import { logoutCharacter } from '../character/logout';
 import { formatDuration } from '../character/training';
 import { loadJson, saveJson, isDemo } from '../storage';
@@ -99,7 +100,7 @@ export function createCharacterView(el: HTMLElement, ctx: AppContext, head: HTML
 
     head.innerHTML = pageHead(tx('Caracter'), tx('Dosar de capsuleer · New Eden'), 'Narodnya');
     el.innerHTML = `${error ? alertBox(error) : ''}${summary}`;
-    nav.queue.innerHTML = queuePanel();
+    nav.queue.innerHTML = queuePanel() + historyPanel();
     aside.innerHTML = `${permissionsPanel()}${setup}`;
     if (showProfile) showcase.mount(el.querySelector<HTMLElement>('#charShowcase')!, activeStored!, cardActions(activeStored!, true));
     else showcase.unmount();
@@ -155,15 +156,26 @@ export function createCharacterView(el: HTMLElement, ctx: AppContext, head: HTML
 
   function queuePanel() {
     const c = ctx.character;
-    if (!c.queue.length) return '';
     const now = Date.now();
-    const rows = c.queue.map((q) => {
+    const queue = c.queue.filter((q) => !q.finish || new Date(q.finish).getTime() > now);
+    if (!queue.length) return '';
+    const rows = queue.map((q) => {
       const left = q.finish ? Math.max(0, (new Date(q.finish).getTime() - now) / 1000) : 0;
       return `<tr><td><button class="link" data-skill-info="${q.skillId}">${esc(sde.types.get(q.skillId)?.name ?? String(q.skillId))}</button></td><td>${roman(q.level)}</td><td class="r num">${q.finish ? formatDuration(left) : tx('pauză')}</td></tr>`;
     }).join('');
-    const last = c.queue.at(-1)?.finish;
-    return collapsible('queue', tx('Coada de skill-uri'), `${c.queue.length}${last ? ' · ' + formatDuration((new Date(last).getTime() - now) / 1000) : ''}`, `${last ? `<p class="dim small">${tx('Se termină în {time}', { time: formatDuration((new Date(last).getTime() - now) / 1000) })}</p>` : ''}
+    const last = queue.at(-1)?.finish;
+    return collapsible('queue', tx('Coada de skill-uri'), `${queue.length}${last ? ' · ' + formatDuration((new Date(last).getTime() - now) / 1000) : ''}`, `${last ? `<p class="dim small">${tx('Se termină în {time}', { time: formatDuration((new Date(last).getTime() - now) / 1000) })}</p>` : ''}
         <table class="table compact"><thead><tr><th>Skill</th><th>${tx('Nivel')}</th><th class="r">${tx('Rămas')}</th></tr></thead><tbody>${rows}</tbody></table>`);
+  }
+
+  function historyPanel() {
+    const c = ctx.character;
+    if (c.kind !== 'esi' || !c.characterId) return '';
+    const list = loadSkillHistory(c.characterId);
+    const rows = list.map((h) => `<tr><td><button class="link" data-skill-info="${h.skillId}">${esc(sde.types.get(h.skillId)?.name ?? String(h.skillId))}</button></td><td>${roman(h.level)}</td><td class="r num">${new Date(h.at).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })}</td></tr>`).join('');
+    return collapsible('history', tx('Istoric skill-uri'), list.length, list.length
+      ? `<table class="table compact"><thead><tr><th>Skill</th><th>${tx('Nivel')}</th><th class="r">${tx('Data')}</th></tr></thead><tbody>${rows}</tbody></table>`
+      : `<p class="dim small">${tx('Se completează la fiecare actualizare din EVE.')}</p>`);
   }
 
   async function refresh(c: StoredCharacter) {

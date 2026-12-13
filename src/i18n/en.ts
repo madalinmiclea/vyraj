@@ -108,6 +108,8 @@ export const EN: Record<string, string> = {
   "Copie creată: îi poți schimba nivelurile skill-urilor mai jos": "Copy created: you can change its skill levels below",
   "Adaugă caracter": "Add character",
   "Coada de skill-uri": "Skill queue",
+  "Istoric skill-uri": "Skill history",
+  "Se completează la fiecare actualizare din EVE.": "Fills in with every update from EVE.",
   "Colecție": "Collection",
   "Colecții complete": "Collections complete",
   "Colecții începute": "Collections started",

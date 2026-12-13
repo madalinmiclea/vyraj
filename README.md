@@ -4,7 +4,7 @@
 
 Vyraj is a free web toolkit for EVE Online pilots: Jita market prices, a Pyfa-style fitting simulator, doctrines, character and skill planning, wallet, market orders and contracts, mail and notifications, industry, planetary interaction, mining, market and PvP intel, navigation, and mission, COSMOS and PvE guides, all in one place.
 
-**Live:** [madalinmiclea.github.io/vyraj](https://madalinmiclea.github.io/vyraj/)
+**Live:** [vyraj.pages.dev](https://vyraj.pages.dev/)
 
 **Found a bug or have an idea?** [Open an issue](https://github.com/madalinmiclea/vyraj/issues). The Start screen and the Credits page also link there, next to the changelog.
 
@@ -27,7 +27,7 @@ It is a static site and runs in your browser. Your characters, login tokens, fit
   - **Mokosh**: Mining, Industry, Planetary Interaction
   - **Morana**: Missions, COSMOS, PvE
   - **Rod**: Credits
-- **Links per screen**: every screen has its own address (for example `/vyraj/fitting` or `/vyraj/doctrines`), so you can bookmark or share it, and the browser back button works.
+- **Links per screen**: every screen has its own address (for example `/fitting` or `/doctrines`), so you can bookmark or share it, and the browser back button works.
 - **Install**: Vyraj can be installed as an app from the browser menu (Add to Home Screen on phones, Install on desktop).
 - **Backup**: the Start and Character screens can download all your local data (fits, doctrines, skill plans, custom characters, logs and settings) as one file and restore it on another computer. EVE logins are never written to the file.
 - **Left panel**: the item browser or the screen's own menu. On phones it opens from the ☰ button at the top left, and the screen's sections also show as tabs at the top.
@@ -268,7 +268,7 @@ Vyraj stands on the work of the EVE community and of CCP. Thank you to everyone 
 
 ### Tools
 
-Built with [TypeScript](https://www.typescriptlang.org/) and [Vite](https://vite.dev/), hosted on [GitHub Pages](https://pages.github.com/).
+Built with [TypeScript](https://www.typescriptlang.org/) and [Vite](https://vite.dev/), hosted on [Cloudflare Pages](https://pages.cloudflare.com/).
 
 ## License
 
