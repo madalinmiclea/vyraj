@@ -19,12 +19,12 @@ const OP_ORDER = [Op.PreAssign, Op.PreMul, Op.PreDiv, Op.ModAdd, Op.ModSub, Op.P
 
 const PENALTY_EXEMPT = new Set<number>([Category.Ship, Category.Charge, Category.Skill, Category.Implant, Category.Subsystem]);
 
-export const EffectCategory = { Passive: 0, Active: 1, Target: 2, Area: 3, Online: 4, Overload: 5 } as const;
+export const EffectCategory = { Passive: 0, Active: 1, Target: 2, Area: 3, Online: 4, Overload: 5, System: 7 } as const;
 
 export type ModuleState = 'offline' | 'online' | 'active' | 'overheated';
 const STATE_LEVEL: Record<ModuleState, number> = { offline: 0, online: 1, active: 2, overheated: 3 };
 
-export type ItemKind = 'ship' | 'character' | 'skill' | 'implant' | 'module' | 'charge' | 'drone' | 'mode' | 'buff' | 'projected';
+export type ItemKind = 'ship' | 'character' | 'skill' | 'implant' | 'module' | 'charge' | 'drone' | 'mode' | 'buff' | 'projected' | 'environment';
 
 const PENALTY_DENOM = 2.67 ** 2;
 const PENALTY_MAX_STACK = 8;
@@ -189,6 +189,7 @@ export interface DogmaInput {
   buffs?: { id: number; value: number; label?: string }[];
   fleet?: FleetBoost;
   projected?: ProjectedInput[];
+  environment?: number;
 }
 
 export interface ProjectedInput {
@@ -214,6 +215,7 @@ export class Dogma {
   readonly charges: DogmaItem[] = [];
   readonly drones: { item: DogmaItem; count: number }[] = [];
   readonly mode?: DogmaItem;
+  readonly environment?: DogmaItem;
   readonly buffSources: DogmaItem[] = [];
   readonly projected: { item: DogmaItem; count: number }[] = [];
   private readonly reqSkillCache = new Map<number, number[]>();
@@ -255,6 +257,7 @@ export class Dogma {
     }
 
     if (input.mode && sde.types.get(input.mode)?.groupId === MODE_GROUP) this.mode = new DogmaItem(this, input.mode, 'mode');
+    if (input.environment && sde.types.has(input.environment)) this.environment = new DogmaItem(this, input.environment, 'environment');
 
     this.applyAll();
     this.applyBuffs([...(input.buffs ?? []), ...fleetBuffs(sde, input.fleet), ...this.ownBuffs()]);
@@ -311,7 +314,7 @@ export class Dogma {
   }
 
   get allItems(): DogmaItem[] {
-    return [this.ship, this.character, ...this.skills, ...this.implants, ...this.modules, ...this.charges, ...this.drones.map((d) => d.item), ...(this.mode ? [this.mode] : [])];
+    return [this.ship, this.character, ...this.skills, ...this.implants, ...this.modules, ...this.charges, ...this.drones.map((d) => d.item), ...(this.mode ? [this.mode] : []), ...(this.environment ? [this.environment] : [])];
   }
 
   get shipLocated(): DogmaItem[] {
@@ -336,6 +339,8 @@ export class Dogma {
       }
       case 'charge':
         return effect.category === EffectCategory.Passive && level >= 1;
+      case 'environment':
+        return effect.category === EffectCategory.System;
       default:
         return effect.category === EffectCategory.Passive;
     }

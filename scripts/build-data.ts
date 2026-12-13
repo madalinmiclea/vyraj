@@ -23,6 +23,8 @@ const FIT_CATEGORIES = new Set([
 
 const MODE_GROUP = 1306;
 
+const ENVIRONMENT_TYPES = new Set([56997, 56967]);
+
 const WEATHER_ENVIRONMENTS: Record<string, [string, number]> = {
     electric_storm: ['electrical', 47865],
     darkness: ['dark', 47863],
@@ -122,7 +124,7 @@ async function generate(dir: string) {
 
     for (const [typeId, t] of Object.entries(types)) {
         const group = groups[t.groupID];
-        if (!group || !FIT_CATEGORIES.has(group.categoryID)) continue;
+        if (!group || (!FIT_CATEGORIES.has(group.categoryID) && !ENVIRONMENT_TYPES.has(Number(typeId)))) continue;
         if (!t.published && t.groupID !== MODE_GROUP) continue;
         const dogma = typeDogma[typeId] || { dogmaAttributes: [], dogmaEffects: [] };
 

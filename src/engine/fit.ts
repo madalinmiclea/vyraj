@@ -43,6 +43,7 @@ export interface Fit {
   mode?: number;
   fleet?: FleetBoost;
   projected?: FitProjected[];
+  environment?: number;
   notes?: string;
 }
 
@@ -205,6 +206,10 @@ export function addToFit(sde: Sde, fit: Fit, typeId: number): AddResult {
   if (maxGroup > 0 && fitted.filter((m) => sde.types.get(m.typeId)?.groupId === t.groupId).length >= maxGroup) {
     return { ok: false, message: tx('Poți monta maxim {n} × {group} pe navă.', { n: maxGroup, group: t.groupName }) };
   }
+  const maxType = sde.baseAttr(typeId, sde.attrId('maxTypeFitted'));
+  if (maxType > 0 && fitted.filter((m) => m.typeId === typeId).length >= maxType) {
+    return { ok: false, message: tx('Poți monta maxim {n} × {group} pe navă.', { n: maxType, group: t.name }) };
+  }
 
   const counts = slotCounts(sde, fit, d);
   const list = fit.slots[kind];
@@ -327,6 +332,7 @@ export function toDogmaInput(sde: Sde, fit: Fit, skills: Map<number, number>, im
     mode: fit.mode,
     fleet: fit.fleet,
     projected: (fit.projected ?? []).filter((p) => p.count > 0).map((p) => ({ typeId: p.typeId, count: p.count })),
+    environment: fit.environment,
   };
 }
 

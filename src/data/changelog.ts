@@ -9,6 +9,7 @@ export const CHANGELOG: Release[] = [
     lead: tx('Vyraj s-a mutat pe vyraj.pages.dev și ia cu el tot ce aveai, fără niciun click.'),
     items: [
       tx('Adresă nouă: vyraj.pages.dev. Fiturile, doctrinele, setările și caracterele logate vin cu tine automat la prima deschidere, iar linkurile vechi te aduc direct aici.'),
+      tx('Winter Nexus la zi: cele 16 module Cryonic și rig-urile Cryonic Synchronizer calculate corect în fitting, plus furtuna Volatile Ice Storm, slabă sau puternică, aleasă din tab-ul Proiectate.'),
       tx('Profilul caracterului e acum un dosar de prezentare: corporații, ce poate zbura, activitate PvE, PvP, implanturi și nave, trimis cu un link scurt, iar tu alegi ce rămâne privat.'),
       tx('Campaniile militare din Fractured Skies: cursa dintre imperii, cât câștigi în ISK și LP din fiecare obiectiv, harta suveranității colorată pe campanii și notificări când se schimbă liderul.'),
       tx('Asistent de drum în Navigație: rute cu mai multe opriri, cea mai sigură variantă în limita ocolului ales, poziția ta pe hartă și kill-urile live de pe traseu, cu avertizare pentru următoarele 5 salturi.'),

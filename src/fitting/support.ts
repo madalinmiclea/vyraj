@@ -18,6 +18,7 @@ export function createSupportPanels(env: FitEnv) {
   let projectable: TypeInfo[] | null = null;
   const projectableList = () => projectable ??= [...sde.typesInCategory(Category.Module), ...sde.typesInCategory(Category.Drone)].filter((t) => t.marketGroupId && isProjectable(sde, t.id)).sort((a, b) => a.name.localeCompare(b.name));
   const bursts = burstCharges(sde);
+  const environments = [...sde.types.values()].filter((t) => t.groupId === 920).sort((a, b) => b.id - a.id);
 
   function modeSelect(f: Fit) {
     const modes = sde.modesFor(f.shipId);
@@ -67,7 +68,11 @@ export function createSupportPanels(env: FitEnv) {
       flow.capIn ? `<span>${tx('Capacitor')} <b class="num pos">+${formatNum(flow.capIn, 1)}</b> GJ/s</span>` : '',
       flow.capOut ? `<span>${tx('Capacitor')} <b class="num neg">−${formatNum(flow.capOut, 1)}</b> GJ/s</span>` : '',
     ].join('');
-    return `<div class="proj-add">
+    return `${environments.length ? `<label class="select-field"><span>${tx('Furtună de gheață')}</span><select class="input plain sm" id="projEnv">
+        <option value="">${tx('Fără')}</option>
+        ${environments.map((t) => `<option value="${t.id}" ${t.id === f.environment ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}
+      </select></label>` : ''}
+      <div class="proj-add">
         <input class="input plain sm" id="projName" data-list="projList" placeholder="${tx('Modul sau dronă proiectată pe navă')}" />
         <datalist id="projList">${projectableList().map((t) => `<option value="${esc(t.name)}"></option>`).join('')}</datalist>
         ${button(tx('Adaugă'), { iconName: 'plus', cls: 'ghost sm', attrs: 'data-proj-add="1"' })}
@@ -149,6 +154,7 @@ export function createSupportPanels(env: FitEnv) {
       if (id) addBurst(id);
       return true;
     }
+    if (target.id === 'projEnv') { env.change((draft) => { if (Number(target.value)) draft.environment = Number(target.value); else delete draft.environment; }); return true; }
     if (target.id === 'fleetShipBonus') { env.change((draft) => { (draft.fleet ?? (draft.fleet = emptyBoost())).shipBonus = Number(target.value); }); return true; }
     return false;
   }
