@@ -15,7 +15,7 @@ import { theme } from '../theme';
 import { roman } from '../ui/itemInfo';
 import { backupSide } from '../io/backup';
 import { tx, locale } from '../i18n';
-import { createShowcase } from './charProfile';
+import { createShowcase, forgetProfile } from './charProfile';
 import { loreText } from '../i18n/lore';
 
 const COLLAPSED_KEY = 'eve-fit:ui:collapsed';
@@ -171,6 +171,7 @@ export function createCharacterView(el: HTMLElement, ctx: AppContext, head: HTML
     toast(theme === 'vyraj' ? loreText('Weaving the Flow…') : tx('Se actualizează din EVE…'));
     try {
       upsertStoredCharacter({ ...(await importCharacter(c.characterId, c.name)), id: c.id });
+      forgetProfile(c.characterId);
       ctx.reloadCharacters();
       toast(tx('Caracter actualizat'));
     } catch (err) {
