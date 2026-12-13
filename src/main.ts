@@ -1,3 +1,4 @@
+import './io/move';
 import './style.css';
 import { marketGroups, loadItems } from './data/items';
 import { loader, alertBox, panel, lore, toast, closeModal, confirmDialog } from './ui/components';
