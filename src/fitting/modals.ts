@@ -22,6 +22,7 @@ import type { Mutaplasmid } from '../data/sde';
 import { tx } from '../i18n';
 import type { FitEnv } from './shared';
 import { fitCharacter } from './implantSets';
+import { action } from '../services/pulse';
 
 export type MutTarget = { kind: SlotKind; i: number } | { drone: number };
 
@@ -70,6 +71,7 @@ export function createFitModals(env: FitEnv) {
           const parsed = await fitFromKillmail(sde, text);
           closeModal();
           env.setFit(parsed);
+          action('import');
           toast(tx('Fit importat din killmail'));
         } catch (err) {
           btn.disabled = false;
@@ -80,6 +82,7 @@ export function createFitModals(env: FitEnv) {
       try {
         const { fit: parsed, unknown } = parseEft(sde, text);
         if (!(await env.setFit(parsed))) return;
+        action('import');
         if (!unknown.length) {
           closeModal();
           toast(tx('Fit importat'));
@@ -98,6 +101,7 @@ export function createFitModals(env: FitEnv) {
   function openExport() {
     const fit = env.getFit();
     if (!fit) return toast(tx('Nu ai niciun fit'));
+    action('export');
     const eft = exportEft(sde, fit);
     const dna = exportDna(sde, fit);
     const modal = openModal(tx('Exportă fit'), `
@@ -442,7 +446,7 @@ export function createFitModals(env: FitEnv) {
         const open = t.closest<HTMLElement>('[data-esi-open]');
         if (open) {
           const f = list.find((x) => x.fitting_id === Number(open.dataset.esiOpen));
-          if (f && sde.types.has(f.ship_type_id)) { closeModal(); env.setFit(fromEsiFitting(sde, f), true); toast(tx('Fit importat din EVE')); }
+          if (f && sde.types.has(f.ship_type_id)) { closeModal(); env.setFit(fromEsiFitting(sde, f), true); action('import'); toast(tx('Fit importat din EVE')); }
         }
         const send = t.closest<HTMLButtonElement>('[data-send]');
         if (send && !send.disabled) {

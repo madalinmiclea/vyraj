@@ -39,6 +39,7 @@ import { createFitSwap } from '../fitting/swap';
 import { createFitEdit } from '../fitting/edit';
 import { findRealFit, type RealFitKind } from '../services/realFits';
 import { buildStarterFit } from '../engine/starter';
+import { action as pulse } from '../services/pulse';
 
 export const FITTING_CATEGORIES = ['Ships', 'Ship Equipment', 'Ship and Module Modifications', 'Ammunition & Charges', 'Drones', 'Implants & Boosters'];
 
@@ -459,6 +460,7 @@ export function createFittingView(el: HTMLElement, app: AppContext, onSlot: (sco
       case 'save':
         if (!fit) return toast(tx('Nu ai niciun fit de salvat'));
         saveFit(fit);
+        pulse('save');
         renderTabs();
         toast(tx('Fit salvat'));
         break;
@@ -472,6 +474,7 @@ export function createFittingView(el: HTMLElement, app: AppContext, onSlot: (sco
           if (names.has(fit.name)) { while (names.has(`${base} (${n})`)) n++; fit.name = `${base} (${n})`; }
         }
         saveFit(fit);
+        pulse('save');
         render();
         toast(tx('Salvat ca fit nou: {name}', { name: fit.name }));
         break;
@@ -493,6 +496,7 @@ export function createFittingView(el: HTMLElement, app: AppContext, onSlot: (sco
       case 'share': {
         if (!fit) return toast(tx('Nu ai niciun fit'));
         const shared = fit;
+        pulse('share');
         shareUrl(shared).then(({ long, shorten }) => openShareModal(long, {
           title: tx('Share fit'),
           text: tx('Fit {name} ({ship}) în Vyraj', { name: shared.name, ship: sde.types.get(shared.shipId)?.name ?? '' }),

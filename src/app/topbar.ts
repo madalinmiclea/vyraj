@@ -2,7 +2,8 @@ import { formatInt } from '../ui/components';
 import { unreadCount, LOG_EVENT } from '../services/notices';
 import { esiHealth } from '../services/operations';
 import { ESI, esiFetch, repeatAfter } from '../services/esiClient';
-import { tx, setLang, type Lang } from '../i18n';
+import { tx, lang, setLang, type Lang } from '../i18n';
+import { action } from '../services/pulse';
 import { setTheme, type Theme } from '../theme';
 
 export function initSwitches() {
@@ -19,7 +20,9 @@ export function initSwitches() {
 
   document.querySelector('.lang-switch:not(.theme-switch)')!.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-lang]');
-    if (btn) setLang(btn.dataset.lang as Lang);
+    if (!btn) return;
+    if (btn.dataset.lang !== lang) action('lang');
+    setLang(btn.dataset.lang as Lang);
   });
 }
 

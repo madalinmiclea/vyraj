@@ -48,6 +48,7 @@ import { resolveShortLink } from './io/shortLink';
 import { downloadBackup, pickBackup } from './io/backup';
 import { isDemo, startDemo, exitDemo } from './demo/demo';
 import { registerServiceWorker } from './services/pwa';
+import { pageView, action } from './services/pulse';
 import { MOBILE_MAIN, SIDE_VIEWS, SDE_VIEWS, VIEWS, mountShell, viewEl, sidePane } from './app/shell';
 import { initSidePanel } from './app/sidePanel';
 import { initSubnav } from './app/subnav';
@@ -158,6 +159,7 @@ function switchView(id: ViewId, push = true) {
   browser.setCategories(v.categories);
   if (id !== 'fitting') { browser.setScope(null); fitting?.clearSlot(); }
   runLazy(id);
+  pageView(id);
   if (id === 'cosmos') cosmos?.show(); else cosmos?.hide();
   document.querySelector('.main')?.scrollTo({ top: 0 });
   if (id === 'notifications') notifications?.show('history');
@@ -221,6 +223,7 @@ document.addEventListener('click', (e) => {
   const t = e.target as HTMLElement;
   if (t.closest('[data-demo-start]') && !demoBusy) {
     demoBusy = true;
+    action('demo');
     toast(tx('Pregătesc pilotul demo...'));
     startDemo().then(() => { saveJson(VIEW_KEY, 'home'); history.replaceState(null, '', viewHref('home')); location.reload(); }).catch((err) => { demoBusy = false; toast((err as Error).message); });
     return;
@@ -266,12 +269,14 @@ async function start() {
   let login: (TokenSet & { returnTo?: string; wanted?: number }) | null = null;
   let loginError = '';
   try { login = await handleCallback(); } catch (err) { loginError = (err as Error).message; }
+  if (login) action('login');
   const stored = loadJson<string>(VIEW_KEY, 'home');
   const saved = (VIEW_ALIAS[stored] ?? stored) as ViewId;
   const back = login?.returnTo && VIEWS.some((v) => v.id === login?.returnTo) ? login.returnTo as ViewId : null;
   const seg = pathSegment();
   const unknownRoute = !!seg && seg !== 'callback' && !pathView();
-  switchView(back ?? (login || loginError ? 'character' : unknownRoute ? 'home' : pathView() ?? (VIEWS.some((v) => v.id === saved) ? saved : 'home')), false);
+  if (seg === 'admin') import('./views/admin').then((m) => m.showAdmin(shell));
+  else switchView(back ?? (login || loginError ? 'character' : unknownRoute ? 'home' : pathView() ?? (VIEWS.some((v) => v.id === saved) ? saved : 'home')), false);
 
   let sde: Sde;
   try {

@@ -1,0 +1,8 @@
+name = "vyraj-pulse"
+main = "worker.js"
+compatibility_date = "2026-12-13"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vyraj-pulse"
+database_id = "ad450c27-d8b6-46c4-a39f-ffcb1168283c"

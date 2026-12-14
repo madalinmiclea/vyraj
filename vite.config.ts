@@ -46,7 +46,7 @@ function staticHost(): Plugin {
     },
     closeBundle() {
       copyFileSync(resolve(outDir, 'index.html'), resolve(outDir, '404.html'));
-      for (const id of ['callback', ...VIEW_IDS.filter((v) => v !== 'home')]) copyFileSync(resolve(outDir, 'index.html'), resolve(outDir, `${id}.html`));
+      for (const id of ['callback', 'admin', ...VIEW_IDS.filter((v) => v !== 'home')]) copyFileSync(resolve(outDir, 'index.html'), resolve(outDir, `${id}.html`));
       const sw = resolve(outDir, 'sw.js');
       if (!existsSync(sw)) return;
       const list = (dir: string, test: RegExp) => (existsSync(resolve(outDir, dir)) ? readdirSync(resolve(outDir, dir)).filter((f) => test.test(f)).map((f) => `${dir}/${f}`) : []);
